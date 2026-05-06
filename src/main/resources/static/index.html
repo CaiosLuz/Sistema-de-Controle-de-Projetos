@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Controle de Projetos</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        input { margin-bottom: 10px; display: block; }
+        button { margin-top: 10px; cursor: pointer; }
+        ul { margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<h1>Sistema de Projetos</h1>
+
+<input type="text" id="descricao" placeholder="Descrição do Projeto">
+<label>Início:</label>
+<input type="date" id="dataInicio">
+<label>Fim:</label>
+<input type="date" id="dataFim">
+
+<button onclick="salvarProjeto()">Cadastrar Projeto</button>
+
+<hr>
+<h2>Projetos Cadastrados</h2>
+<ul id="lista"></ul>
+
+<script>
+    const API_URL = "http://localhost:8082/projetos";
+
+    async function salvarProjeto() {
+        const projeto = {
+            descricao: document.getElementById("descricao").value,
+            dataInicio: document.getElementById("dataInicio").value,
+            dataFim: document.getElementById("dataFim").value
+        };
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(projeto)
+            });
+
+            if (response.ok) {
+                alert("Projeto salvo com sucesso!");
+                document.getElementById("descricao").value = "";
+                document.getElementById("dataInicio").value = "";
+                document.getElementById("dataFim").value = "";
+                listarProjetos();
+            } else {
+                const erro = await response.json();
+                alert("Erro: " + (erro.message || "Falha ao salvar"));
+            }
+        } catch (error) {
+            console.error("Erro na requisição:", error);
+            alert("Não foi possível conectar ao servidor backend.");
+        }
+    }
+
+    async function listarProjetos() {
+        try {
+            const response = await fetch(API_URL);
+            const projetos = await response.json();
+
+            const listaElemento = document.getElementById("lista");
+            listaElemento.innerHTML = ""; 
+
+            projetos.forEach(p => {
+                const li = document.createElement("li");
+                li.innerHTML = `<strong>${p.descricao}</strong> (Início: ${p.dataInicio} | Fim: ${p.dataFim})`;
+                listaElemento.appendChild(li);
+            });
+        } catch (error) {
+            console.error("Erro ao listar:", error);
+        }
+    }
+
+    listarProjetos();
+</script>
+
+</body>
+</html>
